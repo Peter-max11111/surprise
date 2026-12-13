@@ -227,7 +227,125 @@
     .sig{ margin-top: 16px; }
   }
 
-  /* ---------- 点星星的小惊喜 ---------- */
+  /* ---------- 开头封面 ---------- */
+  .cover{
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    background:
+      radial-gradient(65% 55% at 50% 44%, rgba(58,14,34,.55), rgba(3,1,5,.97) 68%),
+      #020104;
+    transition: opacity 1.2s ease, visibility 1.2s;
+  }
+  .cover.hide{ opacity: 0; visibility: hidden; pointer-events: none; }
+  .cover .c-title{
+    margin: 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(26px, 4.6vw, 44px);
+    color: #ffeaf3;
+    text-shadow: 0 0 26px rgba(255, 150, 200, .45), 0 0 70px rgba(255, 110, 170, .22);
+  }
+  .cover .c-line{
+    width: min(150px, 34vw);
+    height: 1px;
+    margin: clamp(20px, 3.4vh, 34px) 0;
+    background: linear-gradient(to right, transparent, rgba(255, 190, 220, .55), transparent);
+  }
+  .cover .c-hint{
+    margin: 0;
+    font-family: "Songti SC", "STSong", Georgia, serif;
+    font-size: clamp(12px, 2.6vw, 15px);
+    letter-spacing: .5em;
+    text-indent: .5em;
+    color: rgba(255, 206, 228, .86);
+    animation: breathe 2.8s ease-in-out infinite;
+  }
+  .cover .c-note{
+    margin: clamp(12px, 2vh, 20px) 0 0;
+    font-size: 10px;
+    letter-spacing: .28em;
+    text-indent: .28em;
+    color: rgba(230, 200, 220, .38);
+  }
+  @keyframes breathe{
+    0%, 100%{ opacity: .45; }
+    50%     { opacity: 1; }
+  }
+
+  /* ---------- 礼物卡片 ---------- */
+  .gift-scrim{
+    position: fixed;
+    inset: 0;
+    z-index: 14;
+    background: rgba(4, 1, 8, .55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .5s ease;
+  }
+  .gift-scrim.show{ opacity: 1; pointer-events: auto; }
+
+  .gift-card{
+    position: fixed;
+    z-index: 15;
+    left: 50%;
+    top: 50%;
+    width: min(340px, 84vw);
+    padding: clamp(22px, 4vh, 32px) clamp(20px, 5vw, 30px);
+    border-radius: 14px;
+    border: 1px solid rgba(255, 196, 222, .32);
+    background:
+      linear-gradient(160deg, rgba(58, 16, 34, .96), rgba(24, 7, 16, .97));
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .6), 0 0 60px rgba(255, 120, 180, .18) inset;
+    color: #ffeef5;
+    font-family: "Songti SC", "STSong", Georgia, serif;
+    text-align: left;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -46%) scale(.92);
+    transition: opacity .55s ease, transform .65s cubic-bezier(.2,.8,.25,1);
+  }
+  .gift-card.show{
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .gc-to{
+    margin: 0 0 12px;
+    font-size: 13px;
+    letter-spacing: .16em;
+    color: rgba(255, 200, 224, .92);
+  }
+  .gc-body{
+    margin: 0;
+    font-size: clamp(13px, 3.6vw, 15px);
+    line-height: 2;
+    letter-spacing: .06em;
+    color: rgba(255, 240, 247, .93);
+    white-space: pre-line;
+  }
+  .gc-sign{
+    margin: 18px 0 0;
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-align: right;
+    color: rgba(255, 190, 216, .7);
+  }
+  .gc-close{
+    margin: 16px 0 0;
+    font-size: 10px;
+    letter-spacing: .28em;
+    text-align: center;
+    color: rgba(255, 210, 232, .38);
+  }  /* ---------- 点星星的小惊喜 ---------- */
   .surprise{
     position: fixed;
     z-index: 4;
@@ -270,6 +388,21 @@
 
   <div class="surprise" id="surprise"></div>
 
+  <div class="gift-scrim" id="giftScrim"></div>
+  <div class="gift-card" id="giftCard">
+    <p class="gc-to" id="gcTo"></p>
+    <p class="gc-body" id="gcBody"></p>
+    <p class="gc-sign" id="gcSign"></p>
+    <p class="gc-close">轻触任意处收起</p>
+  </div>
+
+  <div class="cover" id="cover">
+    <p class="c-title">Merry Christmas</p>
+    <div class="c-line"></div>
+    <p class="c-hint">轻触打开</p>
+    <p class="c-note">点开后会有音乐</p>
+  </div>
+
   <div class="hint" id="hint">左右拖动可转动 · 点星星有惊喜</div>
 
 <script>
@@ -297,6 +430,9 @@
       "路还远，愿你所遇，皆温柔。"
     ],
     wish: "yxy 天天开心",
+    giftTo: "亲爱的 yxy：",
+    giftBody: "圣诞快乐。\n愿这个冬天，有人给你递热咖啡，\n也有灯为你留到很晚。\n明年也请继续，天天开心。",
+    giftSign: "—— 圣诞快乐",
     signature: "为你亮着的，不止这一棵树",
     surprise: "愿你所有的愿望，都悄悄成真"
   };
@@ -309,6 +445,9 @@
   document.getElementById("wish").textContent = CONFIG.wish;
   document.getElementById("sig").textContent = CONFIG.signature;
   document.getElementById("surprise").textContent = CONFIG.surprise;
+  document.getElementById("gcTo").textContent = CONFIG.giftTo;
+  document.getElementById("gcBody").textContent = CONFIG.giftBody;
+  document.getElementById("gcSign").textContent = CONFIG.giftSign;
   document.getElementById("poem").innerHTML = CONFIG.poem
     .map((line, i) => `<span style="--i:${i}">${esc(line)}</span>`)
     .join("");
@@ -1338,13 +1477,15 @@
     roundRect(ctx, x - w / 2, y - bh, w, bh, Math.max(1, w * .07));
     ctx.fill();
 
-    // 盒盖
+    // 盒盖：点开时会被顶起来
+    const age = giftOpenAt ? (performance.now() - giftOpenAt) / 1000 : -1;
+    const lift = (age >= 0 && age < 1.1) ? Math.sin(Math.min(1, age / 1.1) * Math.PI) * bh * .62 : 0;
     const lg = ctx.createLinearGradient(x - w * .55, 0, x + w * .55, 0);
     lg.addColorStop(0,   "#22070f");
     lg.addColorStop(.5,  "#8e2451");
     lg.addColorStop(1,   "#1c060d");
     ctx.fillStyle = lg;
-    roundRect(ctx, x - w * .56, y - bh - bh * .20, w * 1.12, bh * .24, Math.max(1, w * .05));
+    roundRect(ctx, x - w * .56, y - bh - bh * .20 - lift, w * 1.12, bh * .24, Math.max(1, w * .05));
     ctx.fill();
 
     // 缎带
@@ -1355,13 +1496,13 @@
     // 蝴蝶结
     ctx.fillStyle = "rgba(255,216,234,.85)";
     ctx.beginPath();
-    ctx.ellipse(x - w * .11, y - bh - bh * .30, w * .11, bh * .13, -.5, 0, TAU);
+    ctx.ellipse(x - w * .11, y - bh - bh * .30 - lift, w * .11, bh * .13, -.5, 0, TAU);
     ctx.fill();
     ctx.beginPath();
-    ctx.ellipse(x + w * .11, y - bh - bh * .30, w * .11, bh * .13, .5, 0, TAU);
+    ctx.ellipse(x + w * .11, y - bh - bh * .30 - lift, w * .11, bh * .13, .5, 0, TAU);
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(x, y - bh - bh * .26, w * .045, 0, TAU);
+    ctx.arc(x, y - bh - bh * .26 - lift, w * .045, 0, TAU);
     ctx.fill();
 
     // 一点辉光
@@ -1935,6 +2076,7 @@
   }
 
   function frame(now) {
+    if (!started) { requestAnimationFrame(frame); return; }
     if (!startT) startT = now;
     const dt = Math.min(.05, (now - (lastT || now)) / 1000);
     lastT = now;
@@ -1994,6 +2136,57 @@
   if (window.ResizeObserver) new ResizeObserver(onResize).observe(document.documentElement);
   window.addEventListener("load", () => setTimeout(rebuild, 120));
 
+  /* ---------- 开场封面 & 礼物卡片 ---------- */
+  const cover = document.getElementById("cover");
+  const giftScrim = document.getElementById("giftScrim");
+  const giftCard = document.getElementById("giftCard");
+  let started = false;
+  let giftOpenAt = 0;
+
+  function openGift() {
+    giftOpenAt = performance.now();
+    giftScrim.classList.add("show");
+    giftCard.classList.add("show");
+    const gx = TREE.cx, gy = TREE.baseY - TREE.h * .03;
+    for (let i = 0; i < 30; i++) {
+      const a = -Math.PI / 2 + rand(-1.1, 1.1);
+      const sp = rand(40, 150);
+      bursts.push({
+        x: gx + rand(-6, 6), y: gy,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        life: rand(.7, 1.5),
+        r: rand(.8, 2.0),
+        col: Math.random() < .6 ? P.goldHot : P.white
+      });
+    }
+    if (Music.playing) Music.chime();
+  }
+
+  function closeGift() {
+    giftScrim.classList.remove("show");
+    giftCard.classList.remove("show");
+  }
+
+  giftScrim.addEventListener("pointerdown", (e) => { e.stopPropagation(); closeGift(); });
+  giftCard.addEventListener("pointerdown", (e) => { e.stopPropagation(); closeGift(); });
+
+  cover.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    if (started) return;
+    started = true;
+    cover.classList.add("hide");
+    setTimeout(() => cover.remove(), 1500);
+
+    if (!Music.playing) {
+      const on = Music.toggle();
+      if (on) {
+        soundBtn.classList.add("playing");
+        soundBtn.setAttribute("aria-pressed", "true");
+        soundLabel.textContent = "音乐已开启";
+      }
+    }
+  });
   /* ---------- 指针 / 点击 ---------- */
   let drag = null;
 
@@ -2024,6 +2217,14 @@
     const moved = drag.moved;
     drag = null;
     if (moved) return;
+
+    const gx = TREE.cx, gy = TREE.baseY;
+    if (Math.abs(e.clientX - gx) < TREE.h * .075 && Math.abs(e.clientY - gy) < TREE.h * .10) {
+      openGift();
+      clearTimeout(hintTimer);
+      hint.classList.add("gone");
+      return;
+    }
 
     const sp = starPoint();
     if (Math.hypot(e.clientX - sp.x, e.clientY - sp.y) < sp.r) {
