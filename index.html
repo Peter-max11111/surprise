@@ -1523,8 +1523,8 @@
       });
     }
     flashes.push({ x, y, t: 0, life: .55, col });
-    const fs = clamp(Math.min(W, H) * .040, 13, 22);
-    const nearHeart = Math.abs(x - TREE.cx) < TREE.r * .9 && y < TREE.baseY - TREE.h * .45;
+    const fs = clamp(Math.min(W, H) * .046, 15, 26);
+    const nearHeart = Math.abs(x - TREE.cx) < TREE.r * .52 && y < TREE.baseY - TREE.h * .8;
     if (nearHeart) return;
     if (burstTexts.length > 3) burstTexts.shift();
     burstTexts.push({
