@@ -1480,7 +1480,7 @@
   ];
 
   function launchFirework(x, y) {
-    const tx = x !== undefined ? x : rand(W * .08, W * .92);
+    const tx = x !== undefined ? x : (Math.random() < .5 ? rand(W * .03, W * .27) : rand(W * .73, W * .97));
     const ty = y !== undefined ? y : rand(H * .08, H * .34);
     rockets.push({
       x: tx + rand(-W * .05, W * .05),
