@@ -327,7 +327,13 @@
   let W = 0, H = 0, DPR = 1;
   const TREE = { cx: 0, baseY: 0, h: 0, r: 0 };
   const pointer = { x: 0.5, y: 0.5 };
-  let spin = 0, spinVel = 0, fwTimer = 5.4;
+  let spin = 0, spinVel = 0, fwTimer = 4.6, fwStage = 0;
+  // 开场礼花：升空约 1.2 秒，正好在树成形（约 3 秒）时炸开
+  const FW_SCRIPT = [
+    { t: 1.85, shots: [[.15, .20], [.85, .20], [.28, .33], [.72, .33]] },
+    { t: 2.95, shots: [[.08, .13], [.92, .13], [.50, .07]] },
+    { t: 3.75, shots: [[.20, .25], [.80, .25]] }
+  ];
   const AUTO_SPIN = 0.15;      // 每秒自转弧度（约 40 秒一圈）
 
   /* ---------- 调色板 ---------- */
@@ -1482,11 +1488,15 @@
   function launchFirework(x, y) {
     const tx = x !== undefined ? x : (Math.random() < .5 ? rand(W * .03, W * .27) : rand(W * .73, W * .97));
     const ty = y !== undefined ? y : rand(H * .08, H * .34);
+    const y0 = H * 1.03;
+    // 按固定飞行时间反推初速度，同一批烟花能一起炸
+    const flight = rand(1.05, 1.30);
+    const vy = (ty - y0 - 0.5 * 46 * flight * flight) / flight;
     rockets.push({
-      x: tx + rand(-W * .05, W * .05),
-      y: H * 1.03,
+      x: tx + rand(-W * .04, W * .04),
+      y: y0,
       vx: rand(-26, 26),
-      vy: -rand(H * .62, H * .92),
+      vy,
       ty,
       col: FW_COLORS[(Math.random() * FW_COLORS.length) | 0],
       trail: []
@@ -1494,7 +1504,7 @@
   }
 
   function explode(x, y, col) {
-    const n = Math.round(clamp(W * H / 4500, 110, 190));
+    const n = Math.round(clamp(W * H / 3600, 130, 230));
     const base = Math.min(W, H) * .62;
     for (let i = 0; i < n; i++) {
       const a = Math.random() * TAU;
@@ -1881,11 +1891,16 @@
       updateSnow(dt, time);
       updateMeteors(dt);
       updateFireworks(dt);
+      while (fwStage < FW_SCRIPT.length && time >= FW_SCRIPT[fwStage].t) {
+        for (const s of FW_SCRIPT[fwStage].shots) launchFirework(s[0] * W, s[1] * H);
+        fwStage++;
+      }
       fwTimer -= dt;
       if (fwTimer <= 0) {
         launchFirework();
-        if (Math.random() < .35) launchFirework();
-        fwTimer = rand(4.5, 10.0);
+        if (Math.random() < .65) launchFirework();
+        if (Math.random() < .3) launchFirework();
+        fwTimer = rand(2.4, 4.8);
       }
       if (Math.random() < dt * .055) spawnMeteor();
     }
