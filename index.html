@@ -327,7 +327,7 @@
   let W = 0, H = 0, DPR = 1;
   const TREE = { cx: 0, baseY: 0, h: 0, r: 0 };
   const pointer = { x: 0.5, y: 0.5 };
-  let spin = 0, spinVel = 0;
+  let spin = 0, spinVel = 0, fwTimer = 5.4;
   const AUTO_SPIN = 0.15;      // 每秒自转弧度（约 40 秒一圈）
 
   /* ---------- 调色板 ---------- */
@@ -412,7 +412,7 @@
 
   /* ---------- 场景数据 ---------- */
   let skyLayer = null, treeLayer = null, bloomLayer = null;
-  const stars = [], snow = [], bokeh = [], lights = [], ornaments = [], bedazzle = [], bursts = [], glints = [], rings = [], heartDots = [], dust = [], ribbon = [], motes = [], meteors = [];
+  const stars = [], snow = [], bokeh = [], lights = [], ornaments = [], bedazzle = [], bursts = [], glints = [], rings = [], heartDots = [], dust = [], ribbon = [], motes = [], meteors = [], rockets = [], sparks = [], flashes = [];
 
   /* ---------- 尺寸 & 布局 ---------- */
   function measure() {
@@ -1470,6 +1470,124 @@
     ctx.globalAlpha = 1;
   }
 
+  /* ---------- 烟花 ---------- */
+  const FW_COLORS = [
+    [255, 150, 196],
+    [255, 205, 140],
+    [255, 236, 246],
+    [214, 152, 255],
+    [255, 118, 160]
+  ];
+
+  function launchFirework(x, y) {
+    const tx = x !== undefined ? x : rand(W * .08, W * .92);
+    const ty = y !== undefined ? y : rand(H * .08, H * .34);
+    rockets.push({
+      x: tx + rand(-W * .05, W * .05),
+      y: H * 1.03,
+      vx: rand(-26, 26),
+      vy: -rand(H * .62, H * .92),
+      ty,
+      col: FW_COLORS[(Math.random() * FW_COLORS.length) | 0],
+      trail: []
+    });
+  }
+
+  function explode(x, y, col) {
+    const n = Math.round(clamp(W * H / 4500, 110, 190));
+    const base = Math.min(W, H) * .62;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU;
+      const sp = base * (0.25 + Math.pow(Math.random(), .55));
+      sparks.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        life: rand(1.6, 2.6),
+        max: 2.6,
+        r: rand(1.1, 2.6),
+        col,
+        white: Math.random() < .22
+      });
+    }
+    flashes.push({ x, y, t: 0, life: .55, col });
+  }
+
+  function updateFireworks(dt) {
+    const drag = Math.pow(.982, dt * 60);
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.vy += 46 * dt;
+      r.x += r.vx * dt;
+      r.y += r.vy * dt;
+      r.trail.push({ x: r.x, y: r.y });
+      if (r.trail.length > 9) r.trail.shift();
+      if (r.y <= r.ty || r.vy > -30) {
+        explode(r.x, r.y, r.col);
+        rockets.splice(i, 1);
+      }
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.life -= dt;
+      if (s.life <= 0) { sparks.splice(i, 1); continue; }
+      s.vx *= drag;
+      s.vy = s.vy * drag + 118 * dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+    }
+    for (let i = flashes.length - 1; i >= 0; i--) {
+      flashes[i].t += dt;
+      if (flashes[i].t > flashes[i].life) flashes.splice(i, 1);
+    }
+  }
+
+  function drawFireworks() {
+    if (!rockets.length && !sparks.length && !flashes.length) return;
+    ctx.globalCompositeOperation = "lighter";
+
+    for (const f of flashes) {
+      const k = Math.max(0, 1 - f.t / f.life);
+      if (k <= 0) continue;
+      const rad = Math.min(W, H) * .17 * (1.15 - k * .35);
+      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rad);
+      g.addColorStop(0,   `rgba(255,240,248,${.5 * k * k})`);
+      g.addColorStop(.38, `rgba(${f.col[0]},${f.col[1]},${f.col[2]},${.24 * k * k})`);
+      g.addColorStop(1,   "rgba(255,220,240,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(f.x - rad, f.y - rad, rad * 2, rad * 2);
+    }
+
+    for (const r of rockets) {
+      for (let i = 0; i < r.trail.length; i++) {
+        const p = r.trail[i];
+        ctx.globalAlpha = (i / r.trail.length) * .45;
+        const s = 2.2;
+        ctx.drawImage(dot([255, 214, 234], .45), p.x - s, p.y - s, s * 2, s * 2);
+      }
+      ctx.globalAlpha = .95;
+      ctx.drawImage(dot(P.white, .5), r.x - 2.8, r.y - 2.8, 5.6, 5.6);
+    }
+
+    for (const s of sparks) {
+      const k = Math.max(0, Math.min(1, s.life / 1.9));
+      const sz = s.r * (0.45 + k * .55);
+      const tx = s.x - s.vx * .035;
+      const ty = s.y - s.vy * .035;
+      ctx.globalAlpha = Math.min(1, k * 1.3) * .55;
+      ctx.drawImage(dot(s.col, .35), tx - sz * 2, ty - sz * 2, sz * 4, sz * 4);
+      ctx.globalAlpha = Math.min(1, k * 1.5);
+      ctx.drawImage(dot(s.white ? P.white : s.col, .6), s.x - sz * 1.3, s.y - sz * 1.3, sz * 2.6, sz * 2.6);
+      if (s.white && k > .8) {
+        ctx.globalAlpha = (k - .8) * 2.2;
+        const g = sz * 7;
+        ctx.drawImage(crossSprite, s.x - g, s.y - g, g * 2, g * 2);
+      }
+    }
+
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+  }
   function spawnMeteor() {
     const ang = rand(.32, .72);
     const sp = rand(520, 900);
@@ -1653,6 +1771,9 @@
     surpriseTimer = setTimeout(() => surpriseEl.classList.remove("show"), 4200);
 
     if (Music.playing) Music.chime(true);
+
+    launchFirework(TREE.cx - TREE.r * 1.15, TREE.baseY - TREE.h * .78);
+    launchFirework(TREE.cx + TREE.r * 1.15, TREE.baseY - TREE.h * .86);
   }
 
   /* ---------- 主循环 ---------- */
@@ -1735,6 +1856,7 @@
     ctx.restore();
 
     drawSnow(false, time);
+    drawFireworks();
     drawBaseFog();
     drawGround(time);
     drawBursts(dt);
@@ -1758,6 +1880,13 @@
     if (!reduceMotion) {
       updateSnow(dt, time);
       updateMeteors(dt);
+      updateFireworks(dt);
+      fwTimer -= dt;
+      if (fwTimer <= 0) {
+        launchFirework();
+        if (Math.random() < .35) launchFirework();
+        fwTimer = rand(4.5, 10.0);
+      }
       if (Math.random() < dt * .055) spawnMeteor();
     }
     render(time, dt);
