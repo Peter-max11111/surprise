@@ -1523,13 +1523,14 @@
       });
     }
     flashes.push({ x, y, t: 0, life: .55, col });
-    const fs = clamp(Math.min(W, H) * .046, 15, 26);
+    const fs = clamp(Math.min(W, H) * .038, 13, 20);
     const nearHeart = Math.abs(x - TREE.cx) < TREE.r * .52 && y < TREE.baseY - TREE.h * .8;
     if (nearHeart) return;
-    if (burstTexts.length > 3) burstTexts.shift();
+    if (Math.random() > .7) return;
+    if (burstTexts.length > 2) burstTexts.shift();
     burstTexts.push({
       x: clamp(x, fs * 3, W - fs * 3),
-      y: clamp(y, fs * 2, H * .5),
+      y: clamp(y + rand(-14, 14), fs * 2, H * .5),
       t: 0,
       life: 1.55,
       size: fs,
@@ -1569,7 +1570,7 @@
 
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = alpha;
-      ctx.shadowColor = "rgba(255,140,200,.95)";
+      ctx.shadowColor = "rgba(255,180,120,.95)";
       ctx.shadowBlur = size * .9;
       ctx.fillStyle = "#fff6fb";
       ctx.fillText("天天开心", 0, 0);
