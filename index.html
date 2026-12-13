@@ -330,9 +330,10 @@
   let spin = 0, spinVel = 0, fwTimer = 4.6, fwStage = 0;
   // 开场礼花：升空约 1.2 秒，正好在树成形（约 3 秒）时炸开
   const FW_SCRIPT = [
-    { t: 1.85, shots: [[.15, .20], [.85, .20], [.28, .33], [.72, .33]] },
-    { t: 2.95, shots: [[.08, .13], [.92, .13]] },
-    { t: 3.75, shots: [[.20, .25], [.80, .25]] }
+    { t: 1.80, shots: [[.18, .20], [.50, .10], [.82, .20], [.34, .32], [.66, .32]] },
+    { t: 2.85, shots: [[.10, .14], [.90, .14]] },
+    { t: 3.70, shots: [[.22, .24], [.78, .24]] },
+    { t: 4.55, shots: [[.12, .18], [.88, .18]] }
   ];
   const AUTO_SPIN = 0.15;      // 每秒自转弧度（约 40 秒一圈）
 
@@ -418,7 +419,7 @@
 
   /* ---------- 场景数据 ---------- */
   let skyLayer = null, treeLayer = null, bloomLayer = null;
-  const stars = [], snow = [], bokeh = [], lights = [], ornaments = [], bedazzle = [], bursts = [], glints = [], rings = [], heartDots = [], dust = [], ribbon = [], motes = [], meteors = [], rockets = [], sparks = [], flashes = [];
+  const stars = [], snow = [], bokeh = [], lights = [], ornaments = [], bedazzle = [], bursts = [], glints = [], rings = [], heartDots = [], dust = [], ribbon = [], motes = [], meteors = [], rockets = [], sparks = [], flashes = [], burstTexts = [];
 
   /* ---------- 尺寸 & 布局 ---------- */
   function measure() {
@@ -1506,6 +1507,7 @@
   function explode(x, y, col) {
     const n = Math.round(clamp(W * H / 3600, 130, 230));
     const base = Math.min(W, H) * .50;
+    if (sparks.length > 1500) sparks.splice(0, sparks.length - 1500);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * TAU;
       const sp = base * (0.25 + Math.pow(Math.random(), .55));
@@ -1521,6 +1523,61 @@
       });
     }
     flashes.push({ x, y, t: 0, life: .55, col });
+    const fs = clamp(Math.min(W, H) * .040, 13, 22);
+    const nearHeart = Math.abs(x - TREE.cx) < TREE.r * .9 && y < TREE.baseY - TREE.h * .45;
+    if (nearHeart) return;
+    if (burstTexts.length > 3) burstTexts.shift();
+    burstTexts.push({
+      x: clamp(x, fs * 3, W - fs * 3),
+      y: clamp(y, fs * 2, H * .5),
+      t: 0,
+      life: 1.55,
+      size: fs,
+      rot: rand(-.08, .08)
+    });
+  }
+
+  function drawBurstTexts(dt) {
+    if (!burstTexts.length) return;
+    for (let i = burstTexts.length - 1; i >= 0; i--) {
+      const b = burstTexts[i];
+      b.t += dt;
+      if (b.t > b.life) { burstTexts.splice(i, 1); continue; }
+
+      const k = b.t / b.life;
+      const inK = Math.min(1, b.t / .22);
+      const outK = clamp((1 - k) / .45, 0, 1);
+      const alpha = Math.pow(inK, 1.5) * outK;
+      if (alpha <= 0.01) continue;
+
+      const pop = 1 + .35 * (1 - Math.pow(1 - Math.min(1, b.t / .3), 3));
+      const scale = (.72 + .28 * pop);
+      const size = b.size;
+
+      ctx.save();
+      ctx.translate(b.x, b.y - b.t * 16);
+      ctx.rotate(b.rot);
+      ctx.scale(scale, scale);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `600 ${size}px "Songti SC", "STSong", Georgia, serif`;
+
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = alpha * .55;
+      ctx.fillStyle = "rgba(255,150,200,1)";
+      ctx.fillText("天天开心", 0, 0);
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = alpha;
+      ctx.shadowColor = "rgba(255,140,200,.95)";
+      ctx.shadowBlur = size * .9;
+      ctx.fillStyle = "#fff6fb";
+      ctx.fillText("天天开心", 0, 0);
+      ctx.shadowBlur = 0;
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
   }
 
   function updateFireworks(dt) {
@@ -1867,6 +1924,7 @@
 
     drawSnow(false, time);
     drawFireworks();
+    drawBurstTexts(dt);
     drawBaseFog();
     drawGround(time);
     drawBursts(dt);
@@ -1898,9 +1956,10 @@
       fwTimer -= dt;
       if (fwTimer <= 0) {
         launchFirework();
-        if (Math.random() < .65) launchFirework();
-        if (Math.random() < .3) launchFirework();
-        fwTimer = rand(2.4, 4.8);
+        launchFirework();
+        if (Math.random() < .6) launchFirework();
+        if (Math.random() < .35) launchFirework();
+        fwTimer = rand(1.6, 3.2);
       }
       if (Math.random() < dt * .055) spawnMeteor();
     }
