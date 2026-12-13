@@ -293,6 +293,22 @@
   }
   .gift-scrim.show{ opacity: 1; pointer-events: auto; }
 
+  /* 卡片上的小贴纸 */
+  .gift-sticker{
+    position: absolute;
+    left: 50%;
+    top: -36px;
+    width: 72px;
+    height: 72px;
+    transform: translateX(-50%) rotate(-7deg);
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .5));
+    animation: stickerBob 3.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes stickerBob{
+    0%, 100%{ transform: translateX(-50%) rotate(-7deg) translateY(0); }
+    50%     { transform: translateX(-50%) rotate(-4deg) translateY(-5px); }
+  }
   .gift-card{
     position: fixed;
     z-index: 15;
@@ -390,6 +406,27 @@
 
   <div class="gift-scrim" id="giftScrim"></div>
   <div class="gift-card" id="giftCard">
+    <div class="gift-sticker" aria-hidden="true">
+      <svg viewBox="0 0 100 100" width="72" height="72">
+        <g transform="rotate(-6 50 52)">
+          <circle cx="26" cy="33" r="11" fill="#f6d9c3" stroke="#e6b49b" stroke-width="1.6"/>
+          <circle cx="26" cy="33" r="5.5" fill="#f3b9a6"/>
+          <circle cx="74" cy="33" r="11" fill="#f6d9c3" stroke="#e6b49b" stroke-width="1.6"/>
+          <circle cx="74" cy="33" r="5.5" fill="#f3b9a6"/>
+          <circle cx="50" cy="60" r="30" fill="#fbe6d2" stroke="#e6b49b" stroke-width="1.8"/>
+          <ellipse cx="32" cy="67" rx="7" ry="4.4" fill="#ff9fb4" opacity=".55"/>
+          <ellipse cx="68" cy="67" rx="7" ry="4.4" fill="#ff9fb4" opacity=".55"/>
+          <circle cx="40" cy="56" r="3.4" fill="#3b2a24"/>
+          <circle cx="60" cy="56" r="3.4" fill="#3b2a24"/>
+          <path d="M44 66 Q50 71 56 66" fill="none" stroke="#c96b62" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="50" cy="72" rx="4.6" ry="3.2" fill="#ff8fa3"/>
+          <path d="M17 42 Q50 2 83 42 Z" fill="#e04a63"/>
+          <path d="M17 42 Q50 2 83 42" fill="none" stroke="#c73550" stroke-width="1.4" opacity=".5"/>
+          <rect x="15" y="36" width="70" height="11" rx="5.5" fill="#fff2f6"/>
+          <circle cx="50" cy="11" r="8" fill="#fff2f6"/>
+        </g>
+      </svg>
+    </div>
     <p class="gc-to" id="gcTo"></p>
     <p class="gc-body" id="gcBody"></p>
     <p class="gc-sign" id="gcSign"></p>
