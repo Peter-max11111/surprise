@@ -1502,6 +1502,23 @@
     ctx.ellipse(x, y, w * 1.6, w * .5, 0, 0, TAU);
     ctx.fill();
 
+    // 盒子上方闪烁的小星：暗示“这里可以点”
+    for (let i = 0; i < 3; i++) {
+      const k = Math.max(0, Math.sin(time * (1.15 + i * .3) + i * 2.1));
+      const kk = k * k * k;
+      if (kk < .06) continue;
+      const ang = -Math.PI / 2 + (i - 1) * .95;
+      const rad = w * (.82 + .18 * Math.sin(time * .9 + i * 1.7));
+      const sx = x + Math.cos(ang) * rad;
+      const sy = y - bh * .95 + Math.sin(ang) * rad * .45;
+      const sz = Math.max(3.4, w * .12);
+      ctx.globalAlpha = kk * .95;
+      ctx.drawImage(crossSprite, sx - sz, sy - sz, sz * 2, sz * 2);
+      ctx.globalAlpha = kk * .6;
+      const core = sz * .9;
+      ctx.drawImage(dot(P.white, .5), sx - core, sy - core, core * 2, core * 2);
+    }
+
     // 盒身
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
