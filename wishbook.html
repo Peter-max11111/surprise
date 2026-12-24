@@ -97,8 +97,9 @@
 <script>
 (() => {
   const TOPIC = "lele-wish-2026-rfvj2yeztz";
+  const SERVER = "https://ntfy.envs.net";
   // 测试消息不展示
-  const SKIP = new Set(["3d03rzD9JNTx", "noF3NEeU5GRK", "PI7gDlsPLzAv"]);
+  const SKIP = new Set(["3d03rzD9JNTx", "noF3NEeU5GRK", "PI7gDlsPLzAv", "rDB2jkq0gnqt", "jhbtCpa0jFRv"]);
   const listEl = document.getElementById("list");
   const countEl = document.getElementById("count");
   const updEl = document.getElementById("upd");
@@ -158,7 +159,7 @@
 
     // 2) ntfy 上还留着的近期消息（12 小时内）
     try {
-      const r = await fetch("https://ntfy.sh/" + TOPIC + "/json?poll=1&since=all", { cache: "no-store" });
+      const r = await fetch(SERVER + "/" + TOPIC + "/json?poll=1&since=all", { cache: "no-store" });
       if (r.ok) {
         const text = await r.text();
         for (const line of text.split("\n")) {
