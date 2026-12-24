@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -383,6 +383,188 @@
     opacity: 1;
     transform: translate(-50%, -12px);
   }
+
+  /* ---------- 许愿 ---------- */
+  #wishBtn{
+    position: fixed;
+    z-index: 6;
+    top: max(16px, env(safe-area-inset-top));
+    left: max(16px, env(safe-area-inset-left));
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px 9px 13px;
+    border: 1px solid rgba(255, 214, 170, .30);
+    border-radius: 999px;
+    background: rgba(20, 16, 34, .38);
+    color: #ffe4c4;
+    font: 500 12px/1 ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    letter-spacing: .12em;
+    cursor: pointer;
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+    transition: background .35s, border-color .35s, transform .2s, color .35s;
+  }
+  #wishBtn:hover{ background: rgba(44, 32, 60, .58); border-color: rgba(255, 214, 170, .6); }
+  #wishBtn:active{ transform: scale(.97); }
+  #wishBtn .star{
+    color: #ffdda0;
+    font-size: 12px;
+    text-shadow: 0 0 10px rgba(255, 200, 120, .9), 0 0 20px rgba(255, 170, 90, .5);
+  }
+  .wish-scrim{
+    position: fixed;
+    inset: 0;
+    z-index: 16;
+    background: rgba(4, 1, 8, .58);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .45s ease;
+  }
+  .wish-scrim.show{ opacity: 1; pointer-events: auto; }
+  .wish-card{
+    position: fixed;
+    z-index: 17;
+    left: 50%;
+    top: 50%;
+    width: min(340px, 86vw);
+    padding: 22px 22px 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 200, 160, .32);
+    background: linear-gradient(160deg, rgba(52, 20, 40, .97), rgba(20, 8, 18, .98));
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .6), 0 0 60px rgba(255, 150, 110, .14) inset;
+    color: #ffeedd;
+    font-family: "Songti SC", "STSong", Georgia, serif;
+    text-align: left;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -46%) scale(.94);
+    transition: opacity .4s ease, transform .45s cubic-bezier(.2, .8, .25, 1);
+  }
+  .wish-card.show{
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .wish-title{
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-align: center;
+    color: #ffe3b4;
+    text-shadow: 0 0 18px rgba(255, 190, 120, .35);
+  }
+  .wish-note{
+    margin: 0 0 12px;
+    font-size: 11.5px;
+    line-height: 1.8;
+    letter-spacing: .05em;
+    text-align: center;
+    color: rgba(255, 224, 200, .72);
+  }
+  #wishInput{
+    display: block;
+    width: 100%;
+    resize: none;
+    border: 1px solid rgba(255, 204, 160, .28);
+    border-radius: 10px;
+    background: rgba(8, 4, 12, .5);
+    color: #fff3e2;
+    font: 14px/1.7 "Songti SC", "STSong", Georgia, serif;
+    padding: 10px 12px;
+    outline: none;
+    letter-spacing: .04em;
+  }
+  #wishInput:focus{
+    border-color: rgba(255, 204, 160, .72);
+    box-shadow: 0 0 0 3px rgba(255, 180, 120, .12);
+  }
+  #wishInput::placeholder{ color: rgba(255, 220, 200, .34); }
+  .wish-meta{
+    margin: 5px 2px 0;
+    font-size: 10px;
+    text-align: right;
+    letter-spacing: .1em;
+    color: rgba(255, 214, 190, .48);
+  }
+  .wish-msg{
+    margin: 7px 0 0;
+    min-height: 17px;
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+    letter-spacing: .04em;
+    color: rgba(255, 226, 190, .78);
+  }
+  .wish-actions{
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .wish-actions button{
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    font: 500 12px/1 ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    letter-spacing: .14em;
+    transition: transform .15s, background .25s, border-color .25s, opacity .25s;
+  }
+  .wish-actions button:active{ transform: scale(.97); }
+  #wishCancel{
+    border: 1px solid rgba(255, 200, 220, .25);
+    background: rgba(255, 255, 255, .05);
+    color: rgba(255, 220, 235, .78);
+  }
+  #wishSend{
+    border: 1px solid rgba(255, 212, 160, .55);
+    background: linear-gradient(140deg, rgba(255, 190, 130, .28), rgba(255, 140, 180, .22));
+    color: #fff0d8;
+  }
+  #wishSend:disabled{ opacity: .55; cursor: default; }
+  /* 飞到夜空里的愿望星 */
+  .wish-star{
+    position: fixed;
+    z-index: 5;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: left 1.7s cubic-bezier(.22, .68, .28, 1), top 1.7s cubic-bezier(.22, .68, .28, 1), opacity .9s ease;
+  }
+  .wish-star.show{ opacity: 1; }
+  .wish-star .ws-icon{
+    font-size: 18px;
+    line-height: 1;
+    color: #ffe4a8;
+    text-shadow: 0 0 10px rgba(255, 214, 140, .95), 0 0 26px rgba(255, 170, 90, .6);
+    animation: wsTwinkle 3.1s ease-in-out infinite;
+  }
+  .wish-star .ws-text{
+    max-width: min(132px, 24vw);
+    font-family: "Songti SC", "STSong", Georgia, serif;
+    font-size: clamp(10px, 2.7vw, 12.5px);
+    line-height: 1.5;
+    letter-spacing: .05em;
+    color: rgba(255, 238, 212, .92);
+    text-shadow: 0 1px 6px rgba(4, 8, 18, .95), 0 0 14px rgba(255, 190, 120, .4);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  @keyframes wsTwinkle{
+    0%, 100%{ opacity: .65; transform: scale(.9); }
+    50%     { opacity: 1; transform: scale(1.12); }
+  }
+  @media (max-width: 430px){
+    #wishBtn, #sound{ font-size: 11px; padding: 8px 12px; }
+  }
 </style>
 </head>
 <body>
@@ -400,6 +582,9 @@
 
   <button id="sound" type="button" aria-pressed="false" title="播放 / 暂停音乐">
     <span class="dot"></span><span class="label">开启音乐</span>
+  </button>
+  <button id="wishBtn" type="button" title="许个愿">
+    <span class="star">✦</span><span>许个愿</span>
   </button>
 
   <div class="surprise" id="surprise"></div>
@@ -440,6 +625,19 @@
     <p class="c-note">点开后会有音乐</p>
   </div>
 
+  <div class="wish-scrim" id="wishScrim"></div>
+  <div class="wish-card" id="wishCard" role="dialog" aria-modal="true" aria-label="许个愿">
+    <p class="wish-title">许个愿 ✦</p>
+    <p class="wish-note">把愿望写下来，它会变成夜空里的一颗星，<br>香乐乐那边也会看到。</p>
+    <textarea id="wishInput" maxlength="60" rows="3" placeholder="比如：希望明年也平平安安…"></textarea>
+    <p class="wish-meta"><span id="wishCount">0 / 60</span></p>
+    <p class="wish-msg" id="wishMsg"></p>
+    <div class="wish-actions">
+      <button id="wishCancel" type="button">再想想</button>
+      <button id="wishSend" type="button">放飞到夜空</button>
+    </div>
+  </div>
+
   <div class="hint" id="hint">左右拖动可转动 · 点星星有惊喜</div>
 
 <script>
@@ -471,7 +669,8 @@
     giftBody: "这个圣诞节，香乐乐陪你过，好吧？\n希望你天天开心，平平安安，\n不要太感动哦。",
     giftSign: "—— 香乐乐",
     signature: "为你亮着的，不止这一棵树",
-    surprise: "愿你所有的愿望，都悄悄成真"
+    surprise: "愿你所有的愿望，都悄悄成真",
+    wishTopic: "lele-wish-2026-rfvj2yeztz"
   };
 
   /* ---------- 文案注入 ---------- */
@@ -2241,6 +2440,155 @@
       }
     }
   });
+
+  /* ---------- 许愿 ---------- */
+  const WISH_STORE = "lele-xmas-wishes-2026";
+  const WISH_SLOTS = [[13, 15], [87, 13], [20, 28], [80, 28], [6, 31], [94, 31]];
+  const wishBtn = document.getElementById("wishBtn");
+  const wishScrim = document.getElementById("wishScrim");
+  const wishCard = document.getElementById("wishCard");
+  const wishInput = document.getElementById("wishInput");
+  const wishCount = document.getElementById("wishCount");
+  const wishMsg = document.getElementById("wishMsg");
+  const wishSend = document.getElementById("wishSend");
+  const wishCancel = document.getElementById("wishCancel");
+  let wishList = readWishes();
+  let wishBusy = false;
+
+  function readWishes() {
+    try {
+      const a = JSON.parse(localStorage.getItem(WISH_STORE) || "[]");
+      return Array.isArray(a) ? a.filter(w => w && typeof w.text === "string") : [];
+    } catch (e) { return []; }
+  }
+  function writeWishes() {
+    try { localStorage.setItem(WISH_STORE, JSON.stringify(wishList)); } catch (e) {}
+  }
+  function makeWishStar(wish, fly) {
+    const el = document.createElement("div");
+    el.className = "wish-star";
+    const slot = WISH_SLOTS[Math.abs(wish.slot | 0) % WISH_SLOTS.length];
+    const icon = document.createElement("span");
+    icon.className = "ws-icon";
+    icon.textContent = "✦";
+    const txt = document.createElement("span");
+    txt.className = "ws-text";
+    txt.textContent = wish.text;
+    el.appendChild(icon);
+    el.appendChild(txt);
+    const place = () => {
+      el.style.left = slot[0] + "%";
+      el.style.top = slot[1] + "%";
+    };
+    if (fly) {
+      el.style.transition = "none";
+      el.style.left = "50%";
+      el.style.top = "80%";
+      el.style.opacity = "0";
+      document.body.appendChild(el);
+      el.getBoundingClientRect();
+      el.style.transition = "";
+      requestAnimationFrame(() => {
+        el.classList.add("show");
+        el.style.opacity = "1";
+        place();
+      });
+      setTimeout(() => {
+        launchFirework(slot[0] / 100 * W, slot[1] / 100 * H + 18);
+        if (Music.playing) Music.chime(true);
+      }, 1150);
+    } else {
+      document.body.appendChild(el);
+      el.classList.add("show");
+      place();
+    }
+  }
+  function updateWishCount() {
+    wishCount.textContent = wishInput.value.length + " / 60";
+  }
+  function openWishCard() {
+    wishMsg.textContent = "";
+    wishScrim.classList.add("show");
+    wishCard.classList.add("show");
+    setTimeout(() => {
+      try { wishInput.focus({ preventScroll: true }); } catch (e) { wishInput.focus(); }
+    }, 380);
+  }
+  function closeWishCard() {
+    wishScrim.classList.remove("show");
+    wishCard.classList.remove("show");
+    wishInput.blur();
+  }
+  async function sendWish() {
+    if (wishBusy) return;
+    const text = wishInput.value.replace(/\s+/g, " ").trim().slice(0, 60);
+    if (!text) {
+      wishMsg.textContent = "先写下一个愿望吧 ✦";
+      wishInput.focus();
+      return;
+    }
+    wishBusy = true;
+    wishSend.disabled = true;
+    wishMsg.textContent = "正在把愿望放上夜空…";
+    let ok = false;
+    try {
+      const res = await fetch("https://ntfy.sh/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topic: CONFIG.wishTopic,
+          title: "来自乐乐的圣诞愿望",
+          message: text,
+          priority: 4,
+          tags: ["sparkles"]
+        })
+      });
+      ok = res.ok;
+    } catch (e) {
+      ok = false;
+    }
+    wishBusy = false;
+    wishSend.disabled = false;
+    if (!ok) {
+      wishMsg.textContent = "愿望还没飞出去（网络好像没连上），再试一次吧 ✦";
+      return;
+    }
+    const wish = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      text,
+      ts: Date.now(),
+      slot: wishList.length % WISH_SLOTS.length
+    };
+    wishList.push(wish);
+    writeWishes();
+    makeWishStar(wish, true);
+    wishInput.value = "";
+    updateWishCount();
+    wishMsg.textContent = "愿望已经飞上夜空，香乐乐会看到的 ✦";
+    if (Music.playing) Music.chime(true);
+    setTimeout(() => {
+      closeWishCard();
+      wishMsg.textContent = "";
+    }, 1200);
+  }
+
+  wishBtn.addEventListener("click", (e) => { e.stopPropagation(); openWishCard(); });
+  wishCancel.addEventListener("click", (e) => { e.stopPropagation(); closeWishCard(); });
+  wishScrim.addEventListener("pointerdown", (e) => { e.stopPropagation(); closeWishCard(); });
+  wishCard.addEventListener("pointerdown", (e) => { e.stopPropagation(); });
+  wishSend.addEventListener("click", (e) => { e.stopPropagation(); sendWish(); });
+  wishInput.addEventListener("input", updateWishCount);
+  wishInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      sendWish();
+    }
+  });
+  wishList.forEach((w, i) => {
+    if (w.slot == null) w.slot = i % WISH_SLOTS.length;
+    makeWishStar(w, false);
+  });
+
   /* ---------- 指针 / 点击 ---------- */
   let drag = null;
 
@@ -2262,7 +2610,7 @@
   const hintTimer = setTimeout(() => hint.classList.add("gone"), 9000);
 
   window.addEventListener("pointerdown", (e) => {
-    if (e.target && e.target.closest && e.target.closest("#sound")) return;
+    if (e.target && e.target.closest && e.target.closest("#sound, #wishBtn, .wish-card, .wish-scrim, .wish-star")) return;
     drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, moved: false };
   });
 
