@@ -1,4 +1,4 @@
-﻿name: Keep wishes
+name: Keep wishes
 
 on:
   schedule:
@@ -31,7 +31,7 @@ jobs:
           path = "wishes.json"
           data = {"wishes": []}
           if os.path.exists(path):
-              data = json.load(open(path, encoding="utf-8"))
+              data = json.load(open(path, encoding="utf-8-sig"))
           seen = {w["id"] for w in data["wishes"]}
           changed = False
           for line in raw.decode("utf-8", "replace").splitlines():
