@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -2465,45 +2465,6 @@
   function writeWishes() {
     try { localStorage.setItem(WISH_STORE, JSON.stringify(wishList)); } catch (e) {}
   }
-  function makeWishStar(wish, fly) {
-    const el = document.createElement("div");
-    el.className = "wish-star";
-    const slot = WISH_SLOTS[Math.abs(wish.slot | 0) % WISH_SLOTS.length];
-    const icon = document.createElement("span");
-    icon.className = "ws-icon";
-    icon.textContent = "✦";
-    const txt = document.createElement("span");
-    txt.className = "ws-text";
-    txt.textContent = wish.text;
-    el.appendChild(icon);
-    el.appendChild(txt);
-    const place = () => {
-      el.style.left = slot[0] + "%";
-      el.style.top = slot[1] + "%";
-    };
-    if (fly) {
-      el.style.transition = "none";
-      el.style.left = "50%";
-      el.style.top = "80%";
-      el.style.opacity = "0";
-      document.body.appendChild(el);
-      el.getBoundingClientRect();
-      el.style.transition = "";
-      requestAnimationFrame(() => {
-        el.classList.add("show");
-        el.style.opacity = "1";
-        place();
-      });
-      setTimeout(() => {
-        launchFirework(slot[0] / 100 * W, slot[1] / 100 * H + 18);
-        if (Music.playing) Music.chime(true);
-      }, 1150);
-    } else {
-      document.body.appendChild(el);
-      el.classList.add("show");
-      place();
-    }
-  }
   function updateWishCount() {
     wishCount.textContent = wishInput.value.length + " / 60";
   }
@@ -2562,10 +2523,14 @@
     };
     wishList.push(wish);
     writeWishes();
-    makeWishStar(wish, true);
+    const slot = WISH_SLOTS[Math.abs(wish.slot | 0) % WISH_SLOTS.length];
+    setTimeout(() => {
+      launchFirework(slot[0] / 100 * W, slot[1] / 100 * H + 18);
+      if (Music.playing) Music.chime(true);
+    }, 500);
     wishInput.value = "";
     updateWishCount();
-    wishMsg.textContent = "愿望已经飞上夜空，香乐乐会看到的 ✦";
+    wishMsg.textContent = "愿望已经飞上夜空 ✦";
     if (Music.playing) Music.chime(true);
     setTimeout(() => {
       closeWishCard();
@@ -2585,11 +2550,6 @@
       sendWish();
     }
   });
-  wishList.forEach((w, i) => {
-    if (w.slot == null) w.slot = i % WISH_SLOTS.length;
-    makeWishStar(w, false);
-  });
-
   /* ---------- 指针 / 点击 ---------- */
   let drag = null;
 
