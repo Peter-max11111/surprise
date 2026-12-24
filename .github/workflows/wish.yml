@@ -41,7 +41,7 @@ jobs:
                   m = json.loads(line)
               except Exception:
                   continue
-              if m.get("event") != "message" or m["id"] in seen or m["id"] in SKIP:
+              if m.get("event") != "message" or m["id"] in seen or m["id"] in SKIP or m.get("title") == "TEST":
                   continue
               text = (m.get("message") or "").strip()
               if not text:
