@@ -1,4 +1,4 @@
-name: Keep wishes
+﻿name: Keep wishes
 
 on:
   schedule:
@@ -20,7 +20,7 @@ jobs:
           python3 - <<'PY'
           import json, os, urllib.request
           TOPIC = "lele-wish-2026-rfvj2yeztz"
-          SKIP = {"3d03rzD9JNTx", "noF3NEeU5GRK", "PI7gDlsPLzAv", "rDB2jkq0gnqt", "jhbtCpa0jFRv"}  # 测试消息
+          SKIP = {"3d03rzD9JNTx", "noF3NEeU5GRK", "PI7gDlsPLzAv", "rDB2jkq0gnqt", "jhbtCpa0jFRv", "Kjc1VPeJKkhC"}  # 测试消息
           url = "https://ntfy.envs.net/%s/json?poll=1&since=all" % TOPIC
           raw = b""
           try:
