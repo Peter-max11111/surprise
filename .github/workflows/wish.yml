@@ -1,0 +1,73 @@
+name: Keep wishes
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch wishes from the night sky
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          TOPIC = "lele-wish-2026-rfvj2yeztz"
+          SKIP = {"3d03rzD9JNTx"}  # 测试消息
+          url = "https://ntfy.sh/%s/json?poll=1&since=all" % TOPIC
+          raw = b""
+          try:
+              raw = urllib.request.urlopen(url, timeout=30).read()
+          except Exception as e:
+              print("fetch failed:", e)
+              raise SystemExit(0)
+          path = "wishes.json"
+          data = {"wishes": []}
+          if os.path.exists(path):
+              data = json.load(open(path, encoding="utf-8"))
+          seen = {w["id"] for w in data["wishes"]}
+          changed = False
+          for line in raw.decode("utf-8", "replace").splitlines():
+              if not line.strip():
+                  continue
+              try:
+                  m = json.loads(line)
+              except Exception:
+                  continue
+              if m.get("event") != "message" or m["id"] in seen or m["id"] in SKIP:
+                  continue
+              text = (m.get("message") or "").strip()
+              if not text:
+                  continue
+              data["wishes"].append({
+                  "id": m["id"],
+                  "text": text,
+                  "ts": m.get("time", 0),
+                  "title": m.get("title", ""),
+              })
+              seen.add(m["id"])
+              changed = True
+          data["wishes"].sort(key=lambda w: w.get("ts", 0))
+          if changed or not os.path.exists(path):
+              json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print("total", len(data["wishes"]), "changed", changed)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "wish-keeper"
+          git config user.email "actions@users.noreply.github.com"
+          git add wishes.json
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "Keep new wishes"
+            git pull --rebase
+            git push
+          fi
