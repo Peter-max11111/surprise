@@ -670,7 +670,8 @@
     giftSign: "—— 香乐乐",
     signature: "为你亮着的，不止这一棵树",
     surprise: "愿你所有的愿望，都悄悄成真",
-    wishTopic: "lele-wish-2026-rfvj2yeztz"
+    wishTopic: "lele-wish-2026-rfvj2yeztz",
+    wishServer: "https://ntfy.envs.net"
   };
 
   /* ---------- 文案注入 ---------- */
@@ -2532,7 +2533,7 @@
     wishMsg.textContent = "正在把愿望放上夜空…";
     let ok = false;
     try {
-      const res = await fetch("https://ntfy.sh/", {
+      const res = await fetch(CONFIG.wishServer + "/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
