@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -110,7 +110,8 @@
     const sec = ts > 1e12 ? ts / 1000 : ts;
     const d = new Date(sec * 1000);
     const pad = (n) => String(n).padStart(2, "0");
-    return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    return "许愿时间：" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+      " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
   }
 
   function render(wishes) {
