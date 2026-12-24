@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>乐乐的愿望清单 · 香乐乐</title>
+<style>
+  :root{
+    --rose:#ffb3cf;
+    --gold:#ffdfae;
+    --ink:#f3e8ff;
+    --dim:rgba(243,232,255,.55);
+    --line:rgba(255,180,205,.22);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; min-height:100%; }
+  body{
+    background:
+      radial-gradient(900px 520px at 78% -8%, rgba(198,96,140,.28), transparent 62%),
+      radial-gradient(760px 520px at 8% 108%, rgba(96,72,150,.24), transparent 60%),
+      linear-gradient(170deg, #0d0816 0%, #120a1c 45%, #0a0612 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: "Songti SC","STSong","Noto Serif SC",Georgia,"Microsoft YaHei",serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap{ width:min(680px, 92vw); margin:0 auto; padding:56px 0 72px; }
+  .kicker{
+    margin:0 0 10px; text-align:center; font-size:11px; letter-spacing:.32em;
+    color: var(--gold); opacity:.85; font-family: ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  h1{
+    margin:0 0 10px; text-align:center; font-size:clamp(26px, 5.6vw, 38px);
+    font-weight:600; letter-spacing:.08em;
+    background: linear-gradient(180deg, #fff8ea 0%, #ffd5a8 55%, #ff9fc4 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 34px rgba(255,170,200,.18);
+  }
+  .sub{ margin:0 0 26px; text-align:center; font-size:13px; letter-spacing:.08em; color: var(--dim); line-height:1.9; }
+  .bar{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    margin:0 0 18px; padding:11px 16px;
+    border:1px solid var(--line); border-radius:999px;
+    background:rgba(20,12,30,.55); backdrop-filter: blur(8px);
+    font-family: ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size:11.5px; letter-spacing:.08em; color:var(--dim);
+  }
+  .bar strong{ color:var(--gold); font-weight:600; letter-spacing:.1em; }
+  .bar button{
+    border:1px solid rgba(255,203,160,.4); border-radius:999px; cursor:pointer;
+    background:rgba(255,190,140,.08); color:#ffe8c8; padding:7px 14px; font-size:11px; letter-spacing:.14em;
+    transition: background .2s, transform .15s;
+  }
+  .bar button:hover{ background:rgba(255,190,140,.18); }
+  .bar button:active{ transform:scale(.97); }
+  .list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px; }
+  .wish{
+    position:relative; padding:20px 22px 16px;
+    border:1px solid rgba(255,196,164,.2); border-radius:16px;
+    background: linear-gradient(160deg, rgba(58,24,46,.78), rgba(24,12,32,.86));
+    box-shadow: 0 16px 46px rgba(0,0,0,.35), inset 0 0 50px rgba(255,150,120,.05);
+    animation: rise .5s ease both;
+  }
+  @keyframes rise{ from{ opacity:0; transform: translateY(10px); } to{ opacity:1; transform:none; } }
+  .wish::before{
+    content:"✦"; position:absolute; top:-11px; left:20px;
+    width:22px; height:22px; line-height:22px; text-align:center; border-radius:50%;
+    background:#2a1428; border:1px solid rgba(255,205,160,.45); color:var(--gold); font-size:11px;
+    box-shadow: 0 0 14px rgba(255,180,120,.45);
+  }
+  .wish p{ margin:0; font-size:clamp(15px, 3.4vw, 17px); line-height:1.9; letter-spacing:.04em; color:#fff2e6; white-space:pre-wrap; word-break:break-word; }
+  .wish .meta{ margin-top:10px; text-align:right; font-size:10.5px; letter-spacing:.1em; color:rgba(255,215,190,.42); font-family: ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .empty{
+    margin:8px 0 0; padding:44px 22px; text-align:center;
+    border:1px dashed rgba(255,196,164,.28); border-radius:16px;
+    color: var(--dim); font-size:13.5px; line-height:2; letter-spacing:.06em;
+  }
+  .empty b{ display:block; margin-bottom:6px; color:var(--gold); font-size:22px; font-weight:600; }
+  .foot{ margin:26px 0 0; text-align:center; font-size:11px; letter-spacing:.1em; color:rgba(243,232,255,.35); }
+  .foot a{ color:rgba(255,215,190,.55); text-decoration:none; border-bottom:1px dotted rgba(255,215,190,.35); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="kicker">FOR 香乐乐</p>
+    <h1>乐乐的愿望清单</h1>
+    <p class="sub">乐乐在圣诞树上许下的愿望，会出现在这里。<br>每 30 秒自动刷新一次。</p>
+    <div class="bar">
+      <span>共 <strong id="count">0</strong> 个愿望</span>
+      <button id="refresh" type="button">刷新一下</button>
+    </div>
+    <ul class="list" id="list"></ul>
+    <p class="foot">更新于 <span id="upd">—</span> · <a href="./">回到圣诞树</a></p>
+  </div>
+
+<script>
+(() => {
+  const TOPIC = "lele-wish-2026-rfvj2yeztz";
+  // 测试消息不展示
+  const SKIP = new Set(["3d03rzD9JNTx", "noF3NEeU5GRK", "PI7gDlsPLzAv"]);
+  const listEl = document.getElementById("list");
+  const countEl = document.getElementById("count");
+  const updEl = document.getElementById("upd");
+  const btn = document.getElementById("refresh");
+
+  function fmt(ts) {
+    if (!ts) return "";
+    const sec = ts > 1e12 ? ts / 1000 : ts;
+    const d = new Date(sec * 1000);
+    const pad = (n) => String(n).padStart(2, "0");
+    return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  function render(wishes) {
+    countEl.textContent = String(wishes.length);
+    listEl.innerHTML = "";
+    if (!wishes.length) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      const b = document.createElement("b");
+      b.textContent = "还没有愿望";
+      li.appendChild(b);
+      li.appendChild(document.createTextNode("等乐乐来圣诞树许个愿吧 ✦"));
+      listEl.appendChild(li);
+      return;
+    }
+    wishes.forEach((w, i) => {
+      const li = document.createElement("li");
+      li.className = "wish";
+      li.style.animationDelay = Math.min(i * 40, 400) + "ms";
+      const p = document.createElement("p");
+      p.textContent = w.text;
+      const m = document.createElement("div");
+      m.className = "meta";
+      m.textContent = fmt(w.ts);
+      li.appendChild(p);
+      li.appendChild(m);
+      listEl.appendChild(li);
+    });
+  }
+
+  async function load() {
+    const map = new Map();
+
+    // 1) 已归档的愿望（GitHub Actions 每 5 分钟从 ntfy 抓取保存）
+    try {
+      const r = await fetch("wishes.json?t=" + Date.now(), { cache: "no-store" });
+      if (r.ok) {
+        const data = await r.json();
+        for (const w of (data.wishes || [])) {
+          if (!w || !w.text || SKIP.has(w.id)) continue;
+          const ts = w.ts > 1e12 ? w.ts / 1000 : (w.ts || 0);
+          map.set(w.id, { id: w.id, text: w.text, ts });
+        }
+      }
+    } catch (e) {}
+
+    // 2) ntfy 上还留着的近期消息（12 小时内）
+    try {
+      const r = await fetch("https://ntfy.sh/" + TOPIC + "/json?poll=1&since=all", { cache: "no-store" });
+      if (r.ok) {
+        const text = await r.text();
+        for (const line of text.split("\n")) {
+          if (!line.trim()) continue;
+          let m;
+          try { m = JSON.parse(line); } catch (e) { continue; }
+          if (m.event !== "message" || !m.message || SKIP.has(m.id)) continue;
+          if (m.title === "TEST") continue;
+          map.set(m.id, { id: m.id, text: m.message, ts: m.time || 0 });
+        }
+      }
+    } catch (e) {}
+
+    const wishes = [...map.values()].sort((a, b) => b.ts - a.ts);
+    render(wishes);
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    updEl.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+
+  btn.addEventListener("click", () => { btn.disabled = true; load().finally(() => { btn.disabled = false; }); });
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>
